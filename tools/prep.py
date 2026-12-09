@@ -20,10 +20,18 @@ def clean(x):
         place=re.sub(r'^D\d+ I-84 [\d.]+ (.*?)( \d{3,4})?$',r'\1',n)
         place=re.sub(r'^I-84 (\+ |& )?','',place).replace(' (N/A)','').rstrip('.')
     else:
-        m=re.match(r'I-\d+ (NB|SB|EB|WB) @ (.*?)(?: / MP ([\d.]+))?(?:, [A-Z]+)?$',n)
-        if m:
-            place=m.group(2); d=DIRS[m.group(1)]+(' · MP '+m.group(3) if m.group(3) else '')
+        dm=re.search(r'\b(NB|SB|EB|WB)\b',n); mm=re.search(r'(?:MP|Milepost) ?([\d.]+)',n)
+        if '@' in n:
+            left,right=n.split('@',1)
+            right=re.sub(r'\s*/\s*MP [\d.]+','',right)
+            right=re.sub(r',\s*[A-Z]{2,3}( \(Tunnel\))?$',lambda m:' (tunnel)' if m.group(1) else '',right.strip()).strip(' /')
+            left=re.sub(r'\b(I-\d+|SR-\d+|NB|SB|EB|WB|RWIS|Off-ramp)\b','',left)
+            left=re.sub(r'\s*/\s*',' ',left).strip(' /')
+            place=(left+' · '+right) if left else right
         else: place=re.sub(r'^I-\d+ ','',n)
+        parts=[DIRS[dm.group(1)]] if dm else []
+        if mm and 'Milepost' not in place: parts.append('MP '+mm.group(1))
+        d=' · '.join(parts)
     return place.strip(),d
 rows=[]
 for x in c:
@@ -39,10 +47,12 @@ for r in rows:
 PRE=[("WA","Snoqualmie Summit"),("WA","Hyak"),("WA","Easton"),("WA","Elk Heights"),("WA","Manastash"),("WA","Union Gap"),("WA","Prosser"),
      ("OR","Cabbage Hill - Deadman Pass"),("OR","Meacham"),("OR","Ladd Creek Summit"),("OR","North Powder"),("OR","Farewell Bend"),
      ("ID","Black Canyon"),("ID","Wye"),("ID","Hammett Hill"),("ID","Glenns Ferry"),("ID","Juniper"),
-     ("UT","Milepost 34"),("UT","800 N"),("UT","29th St"),("UT","Parrish Ln"),("UT","North Temple")]
+     ("UT","Milepost 34"),("UT","800 N"),("UT","29th St"),("UT","Parrish Ln"),("UT","North Temple"),
+     ("UT","Mouth of Parleys Canyon"),("UT","Chain Up Area East"),("UT","Parleys Summit"),("UT","Kimball Jct"),("UT","Kearns Blvd")]
 pre=[]
 for st,sub in PRE:
-    m=[r for r in rows if r['state']==st and (r['place']==sub or r['place'].startswith(sub))]
+    cand=[r for r in rows if r['state']==st]
+    m=[r for r in cand if r['place']==sub] or [r for r in cand if r['place'].startswith(sub)] or [r for r in cand if sub in r['place']]
     if not m: print("MISSING preset",st,sub); continue
     pre.append(m[0]['img'])
 data=dict(segs=segs,pre=pre,cams=[[r['state'],r['road'],r['place'],r['detail'],r['img'],segs.index(r['seg'])] for r in rows])

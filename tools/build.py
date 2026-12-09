@@ -26,7 +26,13 @@ R=[
 (41.960,-112.700,"I-84","Snowville to Ogden"),(41.850,-112.450,"I-84",None),(41.730,-112.250,"I-84",None),(41.700,-112.160,"I-15",None),
 (41.600,-112.080,"I-15",None),(41.500,-112.030,"I-15",None),(41.400,-112.030,"I-15",None),(41.300,-112.010,"I-15",None),(41.220,-111.990,"I-15",None),
 (41.140,-111.980,"I-15","Ogden to Salt Lake City"),(41.060,-111.960,"I-15",None),(40.980,-111.900,"I-15",None),(40.900,-111.890,"I-15",None),
-(40.830,-111.910,"I-15",None),(40.770,-111.905,"I-15",None),(40.750,-111.905,"I-15",None),
+(40.830,-111.910,"I-15",None),(40.770,-111.905,"I-15",None),(40.750,-111.905,"I-15",None),(40.725,-111.905,"I-80",None),
+(40.718,-111.880,"I-80","Salt Lake City to Parleys Summit"),(40.720,-111.857,"I-80",None),(40.716,-111.833,"I-80",None),(40.711,-111.800,"I-80",None),
+(40.720,-111.777,"I-80",None),(40.733,-111.755,"I-80",None),(40.742,-111.733,"I-80",None),(40.749,-111.710,"I-80",None),(40.744,-111.690,"I-80",None),
+(40.741,-111.668,"I-80",None),(40.746,-111.645,"I-80",None),(40.753,-111.615,"I-80",None),
+(40.749,-111.600,"I-80","Parleys Summit to Park City"),(40.756,-111.587,"I-80",None),(40.754,-111.572,"I-80",None),(40.743,-111.562,"I-80",None),
+(40.735,-111.554,"I-80",None),(40.727,-111.543,"SR-224",None),(40.722,-111.544,"SR-224",None),(40.709,-111.545,"SR-224",None),(40.688,-111.544,"SR-224",None),
+(40.676,-111.520,"SR-224",None),(40.668,-111.515,"SR-224",None),(40.660,-111.509,"SR-224",None),(40.656,-111.505,"SR-224",None),(40.646,-111.495,"SR-224",None),
 ]
 lab=None
 for i,p in enumerate(R):
@@ -46,8 +52,9 @@ def near(lat,lon):
     return best
 cams=[]
 def add(state,road,name,lat,lon,img,src):
-    road=road.upper().replace("I","I-",1) if re.fullmatch(r"I\d+",road.upper()) else road.upper()
-    if road not in ("I-405","I-90","I-82","I-84","I-15"): return
+    road=road.upper().strip().replace(" ","-")
+    if re.fullmatch(r"I\d+",road): road=road.replace("I","I-",1)
+    if road not in ("I-405","I-90","I-82","I-84","I-15","I-80","SR-224"): return
     d,km,i=near(lat,lon)
     if d>4: return
     # road must match one of the two endpoints of the nearest segment

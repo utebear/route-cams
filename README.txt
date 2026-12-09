@@ -1,5 +1,5 @@
-ROUTE CAMS - Woodinville to Salt Lake City
-Live highway cameras along I-405, I-90, I-82, I-84 and I-15 (362 cameras, WA/OR/ID/UT).
+ROUTE CAMS - Woodinville to Park City
+Live highway cameras along I-405, I-90, I-82, I-84, I-15, I-80 (Parleys Canyon) and SR-224 (411 cameras, WA/OR/ID/UT).
 
 PUT IT ONLINE (pick one, both free)
 
@@ -22,7 +22,7 @@ PUT IT ON YOUR IPHONE
 
 USING IT
   - "Choose cameras": search or open a section and tick the cameras you want.
-    "Suggested set" picks 22 key cameras (passes and cities).
+    "Suggested set" picks 27 key cameras (passes and cities).
   - "My cameras": your picks in driving order. Tap a picture to go full screen
     and swipe between cameras. Pictures refresh automatically (1-10 min, or off).
   - "Reverse" flips the order for the drive home.
