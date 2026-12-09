@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Route Cams</title>
+<meta name="description" content="Live highway camera pictures for the drive from Woodinville, WA to Salt Lake City, UT. Pick the cameras you want and see them in route order.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Route Cams">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#00663c">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm, practical road-trip tool used by a passenger on a phone.
+IDEA: a green interstate guide sign heading a stack of camera snapshots.
+PICTURE: the camera pictures themselves, big and in route order.
+COLOUR and TYPE: guide-sign green, white, sign yellow for selection; Overpass (Highway Gothic lineage).
+LAYOUT: sign header, sticky tab bar, one-column card stack on phone, grid on wider screens.
+*/
+:root{--sign:#00663c;--sign2:#00552f;--bg:#ffffff;--ink:#111a15;--mute:#5b6a61;--line:#dfe5e0;--card:#f3f6f3;--yel:#ffc72c;--shot:#1b2520}
+@media(prefers-color-scheme:dark){:root{--sign:#0b4d30;--sign2:#093f27;--bg:#0d1310;--ink:#e6eee8;--mute:#9aaba1;--line:#25322b;--card:#151e19}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button,select,input{font:inherit;color:inherit}
+a{color:inherit}
+.sign{background:var(--sign);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left))}
+.plate{max-width:1240px;margin:0 auto;border:2px solid rgba(255,255,255,.9);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.plate h1{margin:0;font-weight:800;font-size:clamp(24px,6vw,40px);line-height:1.05;text-wrap:balance;flex:1 1 100%}
+.row2{display:flex;align-items:center;gap:12px;flex:1 1 100%;justify-content:space-between;flex-wrap:wrap}
+.plate h1 small{display:block;font-size:15px;font-weight:600;opacity:.85;margin-top:6px}
+.shields{display:flex;gap:4px}
+.shields svg{width:30px;height:30px}
+.rev{border:2px solid #fff;background:transparent;border-radius:999px;min-height:44px;padding:0 16px;font-weight:600;display:flex;gap:8px;align-items:center;cursor:pointer}
+.rev svg{width:18px;height:18px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.bar>div{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:6px}
+.tab{appearance:none;border:0;background:none;min-height:50px;padding:0 12px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--sign)}
+.cnt{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--yel);color:#111;font-size:13px;text-align:center;margin-left:4px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left))}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.tools .grow{flex:1 1 auto;color:var(--mute);font-size:14px;white-space:nowrap}
+.btn{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px;font-weight:600;cursor:pointer}
+.btn.go{background:var(--sign);border-color:var(--sign);color:#fff}
+select.btn{padding-right:8px}
+.btn:focus-visible,.tab:focus-visible,.rev:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h2{font-size:20px;line-height:1.2;margin:26px 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 span{font-size:14px;font-weight:400;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{margin:0;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.shot{position:relative;aspect-ratio:4/3;background:var(--shot);display:block;width:100%;border:0;padding:0;cursor:zoom-in}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.shot .msg{position:absolute;inset:0;display:grid;place-items:center;color:#b9c7be;font-size:14px;padding:16px;text-align:center}
+.shot img[data-ok]+.msg{display:none}
+.card figcaption{display:flex;gap:8px;align-items:flex-start;padding:10px 6px 10px 12px}
+.card figcaption div{flex:1}
+.card b{display:block;font-weight:600;line-height:1.3}
+.meta{font-size:13px;color:var(--mute)}
+.sep{font-style:normal;margin:0 .45em}
+.x{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;border-radius:8px}
+.empty{padding:28px 20px;border:2px dashed var(--line);border-radius:14px;text-align:center;max-width:560px;margin:24px auto}
+.empty p{margin:0 0 16px}
+.empty .tools{justify-content:center}
+.search{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.scroll a{flex:none;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+details{border-top:1px solid var(--line)}
+summary{list-style:none;display:flex;gap:10px;align-items:center;min-height:56px;cursor:pointer;font-weight:600;font-size:17px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .15s;flex:none;margin:0 4px}
+details[open]>summary::before{transform:rotate(45deg)}
+summary span{margin-left:auto;font-weight:400;font-size:14px;color:var(--mute);white-space:nowrap}
+.secbtns{display:flex;gap:8px;margin:0 0 6px 22px}
+.row{display:flex;gap:10px;align-items:center;min-height:56px;padding:6px 0 6px 22px;border-top:1px solid var(--line);cursor:pointer}
+.row input{width:22px;height:22px;accent-color:var(--sign);flex:none}
+.row .t{flex:1}
+.row .t b{display:block;font-weight:600;line-height:1.3}
+.peek{flex:none;min-height:40px;border:1px solid var(--line);background:none;border-radius:8px;padding:0 10px;font-size:14px;cursor:pointer}
+.pv{margin:0 0 10px 54px;max-width:420px}
+.pv .shot{border-radius:10px;overflow:hidden;cursor:default}
+.view{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:flex;flex-direction:column}
+.view[hidden]{display:none}
+.vtop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) 10px 6px}
+.vtop div{flex:1;font-size:14px;opacity:.8}
+.vbtn{min-width:44px;min-height:44px;border:1px solid #444;background:#111;border-radius:10px;color:#fff;font-weight:600;cursor:pointer;padding:0 12px}
+.slides{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;justify-content:center;padding:8px}
+.slide img{width:100%;max-height:72vh;object-fit:contain;display:block}
+.slide p{margin:10px 6px 0;text-align:center}
+.slide small{display:block;opacity:.7}
+.vnav{display:flex;justify-content:space-between;padding:8px 10px calc(env(safe-area-inset-bottom) + 10px)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer p{margin:0 0 10px;max-width:70ch}
+@media(max-width:600px){.plate{padding:12px}.tab{padding:0 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="sign">
+  <div class="plate">
+    <h1 id="ttl">Woodinville to Salt Lake City<small id="sub">I-405, I-90, I-82, I-84, I-15</small>
+      </h1>
+    <div class="row2"><span class="shields" id="shields"></span>
+    <button class="rev" id="rev" type="button" aria-label="Reverse direction">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Reverse</button></div>
+  </div>
+</header>
+<nav class="bar"><div role="tablist">
+  <button class="tab" role="tab" id="t-cams" data-v="cameras">My cameras<span class="cnt" id="cnt">0</span></button>
+  <button class="tab" role="tab" id="t-pick" data-v="choose">Choose cameras</button>
+</div></nav>
+
+<main class="wrap">
+  <section id="v-cams">
+    <div class="tools" id="camtools">
+      <span class="grow" id="checked">Loading…</span>
+      <select class="btn" id="every" aria-label="Auto refresh">
+        <option value="0">Auto: off</option><option value="1">Auto: 1 min</option><option value="2">Auto: 2 min</option>
+        <option value="5">Auto: 5 min</option><option value="10">Auto: 10 min</option></select>
+      <button class="btn go" id="refresh" type="button">Refresh</button>
+    </div>
+    <div id="camlist"></div>
+  </section>
+  <section id="v-pick" hidden>
+    <div class="tools">
+      <input class="search" id="q" type="search" placeholder="Search: Snoqualmie, Pendleton, Boise…" aria-label="Search cameras" autocomplete="off">
+      <button class="btn" id="pre" type="button">Suggested set</button>
+      <button class="btn" id="clr" type="button">Clear all</button>
+    </div>
+    <div class="scroll" id="jumps"></div>
+    <div id="picklist"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Pictures come straight from each state's public cameras: <a href="https://wsdot.com/travel/real-time/map/">WSDOT</a>, <a href="https://www.tripcheck.com/">ODOT TripCheck</a>, <a href="https://511.idaho.gov/">Idaho 511</a> and <a href="https://udottraffic.utah.gov/">UDOT Traffic</a>. Most update every 1 to 5 minutes. Camera list built December 2026; if a camera goes dark, check the state's site.</p>
+  <p>Pass and road reports: <a href="https://wsdot.com/travel/real-time/mountainpasses/snoqualmie">Snoqualmie Pass</a>, <a href="https://www.tripcheck.com/">Blue Mountains (TripCheck)</a>, <a href="https://511.idaho.gov/">Idaho roads</a>, <a href="https://udottraffic.utah.gov/">Utah roads</a>. Phone: dial 511 in each state.</p>
+  <p>For passengers. Please don't use this while driving.</p>
+</footer>
+
+<div class="view" id="view" hidden role="dialog" aria-modal="true" aria-label="Camera viewer">
+  <div class="vtop"><div id="vpos"></div><button class="vbtn" id="vclose" type="button">Close</button></div>
+  <div class="slides" id="slides"></div>
+  <div class="vnav"><button class="vbtn" id="vprev" type="button">Previous</button><button class="vbtn" id="vnext" type="button">Next</button></div>
+</div>
+
+<script>
+{
+const D=/*DATA*/null;
+const ST={WA:"Washington",OR:"Oregon",ID:"Idaho",UT:"Utah"};
+const cams=D.cams.map((c,i)=>({i,st:c[0],road:c[1],place:c[2],det:c[3],img:c[4],seg:c[5]}));
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const store={get(k,d){try{const v=localStorage.getItem("rc."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("rc."+k,JSON.stringify(v))}catch(e){}}};
+const known=new Set(cams.map(c=>c.img));
+let sel=new Set(store.get("sel",[]).filter(u=>known.has(u)));
+let west=store.get("west",false);
+let every=store.get("every",2);
+let stamp=Date.now();
+const $=id=>document.getElementById(id);
+
+const shield=n=>`<svg viewBox="0 0 40 40" aria-label="Interstate ${n}" role="img"><path d="M6 5Q20 1 34 5Q37 27 20 38Q3 27 6 5Z" fill="#1f4fa0" stroke="#fff" stroke-width="2"/><path d="M6.3 5Q20 1 33.7 5L34.4 12H5.6Z" fill="#c8102e"/><text x="20" y="${n.length>2?28:29}" text-anchor="middle" font-family="Overpass,sans-serif" font-weight="800" font-size="${n.length>2?12:15}" fill="#fff">${n}</text></svg>`;
+const ROUTE=["405","90","82","84","15"];
+const meta=c=>[c.road,ST[c.st],c.det].filter(Boolean).map(esc).join('<i class="sep">·</i>');
+const src=u=>u+(u.includes("?")?"&":"?")+"_="+Math.floor(stamp/1000);
+const ordered=list=>west?[...list].reverse():list;
+const segOrder=()=>ordered(D.segs.map((s,i)=>i));
+const time=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+
+function head(){
+  $("ttl").firstChild.nodeValue=west?"Salt Lake City to Woodinville":"Woodinville to Salt Lake City";
+  $("sub").textContent=ordered(ROUTE).map(n=>"I-"+n).join(", ");
+  $("shields").innerHTML=ordered(ROUTE).map(shield).join("");
+  $("cnt").textContent=sel.size;
+}
+function save(){store.set("sel",[...sel]);$("cnt").textContent=sel.size}
+
+function shot(c,big){
+  return `<img src="${esc(src(c.img))}" data-u="${esc(c.img)}" alt="${esc(c.place)}" ${big?"":'loading="lazy"'} decoding="async"><span class="msg">Loading picture…</span>`;
+}
+function renderCams(){
+  const mine=cams.filter(c=>sel.has(c.img));
+  $("camtools").hidden=!mine.length;
+  if(!mine.length){
+    $("camlist").innerHTML=`<div class="empty"><p><b>No cameras picked yet.</b><br>Start with ${D.pre.length} suggested cameras at the passes and cities, or choose your own.</p><div class="tools"><button class="btn go" data-act="pre" type="button">Use suggested set</button><button class="btn" data-act="pick" type="button">Choose cameras</button></div></div>`;
+    return;
+  }
+  $("camlist").innerHTML=segOrder().map(s=>{
+    const list=ordered(mine.filter(c=>c.seg===s));
+    if(!list.length)return"";
+    const states=[...new Set(list.map(c=>c.st))].join(" / ");
+    return `<h2>${esc(D.segs[s])}<span>${states}</span></h2><div class="grid">${list.map(c=>`<figure class="card"><button class="shot" type="button" data-open="${c.i}" aria-label="Enlarge ${esc(c.place)}">${shot(c)}</button><figcaption><div><b>${esc(c.place)}</b><span class="meta">${meta(c)}</span></div><button class="x" type="button" data-rm="${c.i}" aria-label="Remove ${esc(c.place)}">×</button></figcaption></figure>`).join("")}</div>`;
+  }).join("");
+  $("checked").textContent="Checked "+time(stamp);
+}
+function renderPick(){
+  const q=$("q").value.trim().toLowerCase();
+  const hit=c=>!q||(c.place+" "+c.road+" "+ST[c.st]+" "+c.st+" "+D.segs[c.seg]+" "+c.det).toLowerCase().includes(q);
+  const open=store.get("open",[]);
+  let any=false;
+  $("picklist").innerHTML=segOrder().map(s=>{
+    const list=ordered(cams.filter(c=>c.seg===s&&hit(c)));
+    if(!list.length)return"";
+    any=true;
+    const n=list.filter(c=>sel.has(c.img)).length;
+    return `<details id="seg${s}" data-s="${s}" ${q||open.includes(s)?"open":""}><summary>${esc(D.segs[s])}<span data-c="${s}">${n} of ${list.length}</span></summary><div class="secbtns"><button class="btn" type="button" data-all="${s}">Select all</button><button class="btn" type="button" data-none="${s}">None</button></div>${list.map(c=>`<label class="row"><input type="checkbox" data-i="${c.i}" ${sel.has(c.img)?"checked":""}><span class="t"><b>${esc(c.place)}</b><span class="meta">${meta(c)}</span></span><button class="peek" type="button" data-peek="${c.i}">Preview</button></label>`).join("")}</details>`;
+  }).join("")||`<p class="meta">No cameras match “${esc(q)}”.</p>`;
+  $("jumps").innerHTML=any&&!q?segOrder().map(s=>`<a href="#choose" data-jump="${s}">${esc(D.segs[s])}</a>`).join(""):"";
+}
+function counts(){
+  document.querySelectorAll("[data-c]").forEach(el=>{
+    const d=el.closest("details");const boxes=d.querySelectorAll("input[data-i]");
+    el.textContent=[...boxes].filter(b=>b.checked).length+" of "+boxes.length;
+  });
+}
+
+function show(v){
+  const pick=v==="choose";
+  $("v-cams").hidden=pick;$("v-pick").hidden=!pick;
+  $("t-cams").setAttribute("aria-selected",!pick);$("t-pick").setAttribute("aria-selected",pick);
+  if(pick)renderPick();else renderCams();
+}
+const route=()=>show(location.hash==="#choose"?"choose":"cameras");
+
+function refresh(){
+  stamp=Date.now();
+  document.querySelectorAll("img[data-u]").forEach(im=>{im.src=src(im.dataset.u)});
+  $("checked").textContent="Checked "+time(stamp);
+}
+
+// image load state (load/error don't bubble, so capture)
+document.addEventListener("load",e=>{if(e.target.dataset&&e.target.dataset.u!==undefined)e.target.dataset.ok=""},true);
+document.addEventListener("error",e=>{const im=e.target;if(im.dataset&&im.dataset.u!==undefined){delete im.dataset.ok;const m=im.nextElementSibling;if(m)m.textContent="No picture from this camera right now."}},true);
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,a");if(!t)return;
+  const d=t.dataset;
+  if(d.v){location.hash=d.v==="choose"?"choose":"cameras";return}
+  if(d.act==="pre"){D.pre.forEach(u=>sel.add(u));save();renderCams();return}
+  if(d.act==="pick"){location.hash="choose";return}
+  if(d.rm){sel.delete(cams[d.rm].img);save();renderCams();return}
+  if(d.open){openView(+d.open);return}
+  if(d.peek){e.preventDefault();const row=t.closest(".row");const nx=row.nextElementSibling;
+    if(nx&&nx.classList.contains("pv")){nx.remove();t.textContent="Preview";return}
+    row.insertAdjacentHTML("afterend",`<div class="pv"><div class="shot">${shot(cams[d.peek],true)}</div></div>`);t.textContent="Hide";return}
+  if(d.all||d.none){const det=t.closest("details");det.querySelectorAll("input[data-i]").forEach(b=>{b.checked=!!d.all;const u=cams[b.dataset.i].img;d.all?sel.add(u):sel.delete(u)});save();counts();return}
+  if(d.jump){e.preventDefault();const det=$("seg"+d.jump);if(det){det.open=true;det.scrollIntoView({block:"start"})}return}
+});
+document.addEventListener("change",e=>{
+  const b=e.target;
+  if(b.dataset.i){const u=cams[b.dataset.i].img;b.checked?sel.add(u):sel.delete(u);save();counts()}
+});
+document.addEventListener("toggle",e=>{
+  if(e.target.tagName!=="DETAILS"||$("q").value)return;
+  const open=[...document.querySelectorAll("#picklist details[open]")].map(x=>+x.dataset.s);store.set("open",open);
+},true);
+$("q").addEventListener("input",renderPick);
+$("pre").addEventListener("click",()=>{D.pre.forEach(u=>sel.add(u));save();renderPick()});
+$("clr").addEventListener("click",()=>{sel.clear();save();renderPick()});
+$("rev").addEventListener("click",()=>{west=!west;store.set("west",west);head();route()});
+$("refresh").addEventListener("click",refresh);
+$("every").value=String(every);
+$("every").addEventListener("change",e=>{every=+e.target.value;store.set("every",every)});
+setInterval(()=>{if(every&&!document.hidden&&!$("v-cams").hidden&&Date.now()-stamp>=every*60000)refresh()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-stamp>60000&&!$("v-cams").hidden)refresh()});
+window.addEventListener("hashchange",route);
+
+// full-screen viewer with native swipe
+let vlist=[];
+function openView(i){
+  vlist=cams.filter(c=>sel.has(c.img));
+  vlist=segOrder().flatMap(s=>ordered(vlist.filter(c=>c.seg===s)));
+  $("slides").innerHTML=vlist.map(c=>`<div class="slide"><img src="${esc(src(c.img))}" data-u="${esc(c.img)}" alt="${esc(c.place)}" loading="lazy"><p>${esc(c.place)}<small>${meta(c)}<i class="sep">·</i>${esc(D.segs[c.seg])}</small></p></div>`).join("");
+  $("view").hidden=false;document.body.style.overflow="hidden";
+  const k=Math.max(0,vlist.findIndex(c=>c.i===i));
+  requestAnimationFrame(()=>{$("slides").children[k].scrollIntoView({inline:"center",block:"nearest"});pos()});
+  $("vclose").focus();
+}
+function closeView(){$("view").hidden=true;$("slides").innerHTML="";document.body.style.overflow=""}
+const cur=()=>Math.round($("slides").scrollLeft/Math.max(1,$("slides").clientWidth));
+function pos(){$("vpos").textContent=vlist.length?(cur()+1)+" of "+vlist.length:""}
+function go(n){const s=$("slides");const k=Math.min(vlist.length-1,Math.max(0,cur()+n));s.scrollTo({left:k*s.clientWidth,behavior:"smooth"})}
+$("slides").addEventListener("scroll",pos,{passive:true});
+$("vclose").addEventListener("click",closeView);
+$("vprev").addEventListener("click",()=>go(-1));
+$("vnext").addEventListener("click",()=>go(1));
+document.addEventListener("keydown",e=>{if($("view").hidden)return;if(e.key==="Escape")closeView();if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});
+
+head();
+if(!location.hash&&!sel.size)history.replaceState(null,"","#cameras");
+route();
+}
+</script>
+</body>
+</html>
